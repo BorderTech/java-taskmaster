@@ -10,7 +10,8 @@
 	<parent>
 		<groupId>com.github.bordertech.common</groupId>
 		<artifactId>qa-parent</artifactId>
-		<version>1.0.19</version>
+		<version>1.0.26</version>
+		<relativePath />
 	</parent>
 
 	<packaging>pom</packaging>
@@ -41,68 +42,6 @@
 		<system>Github Actions</system>
 		<url>https://github.com/BorderTech/java-taskmaster/actions</url>
 	</ciManagement>
-
-	<dependencyManagement>
-		<dependencies>
-
-			<!-- Cache Helper -->
-			<dependency>
-				<groupId>com.github.bordertech.taskmaster</groupId>
-				<artifactId>cache-helper</artifactId>
-				<version>1.0.0</version>
-			</dependency>
-
-			<!-- Didums Injection -->
-			<dependency>
-				<groupId>com.github.bordertech.didums</groupId>
-				<artifactId>didums-core</artifactId>
-				<version>1.0.5</version>
-			</dependency>
-
-			<!-- Injection interface. JSR 330 -->
-			<dependency>
-				<groupId>javax.inject</groupId>
-				<artifactId>javax.inject</artifactId>
-				<version>1</version>
-			</dependency>
-
-			<!-- Config -->
-			<dependency>
-				<groupId>com.github.bordertech.config</groupId>
-				<artifactId>config</artifactId>
-				<version>1.0.8</version>
-			</dependency>
-
-			<!-- SLF4J Logging -->
-			<dependency>
-				<groupId>org.slf4j</groupId>
-				<artifactId>slf4j-api</artifactId>
-				<version>1.7.36</version>
-			</dependency>
-
-			<!-- Commons Logging -->
-			<dependency>
-				<groupId>commons-logging</groupId>
-				<artifactId>commons-logging</artifactId>
-				<version>1.2</version>
-			</dependency>
-
-			<!-- Servlet Interface -->
-			<dependency>
-				<groupId>javax.servlet</groupId>
-				<artifactId>javax.servlet-api</artifactId>
-				<version>3.1.0</version>
-			</dependency>
-
-			<!-- Common Lang3 -->
-			<dependency>
-				<groupId>org.apache.commons</groupId>
-				<artifactId>commons-lang3</artifactId>
-				<version>3.12.0</version>
-			</dependency>
-
-		</dependencies>
-	</dependencyManagement>
 
 	<modules>
 		<module>taskmaster-core</module>
