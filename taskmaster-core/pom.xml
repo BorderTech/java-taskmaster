@@ -30,18 +30,21 @@
 		<dependency>
 			<groupId>com.github.bordertech.taskmaster</groupId>
 			<artifactId>cache-helper</artifactId>
+			<version>1.0.1</version>
 		</dependency>
 
 		<!-- Didums Injection -->
 		<dependency>
 			<groupId>com.github.bordertech.didums</groupId>
 			<artifactId>didums-core</artifactId>
+			<version>1.0.6</version>
 		</dependency>
 
 		<!-- Servlet Interface -->
 		<dependency>
 			<groupId>javax.servlet</groupId>
 			<artifactId>javax.servlet-api</artifactId>
+			<version>4.0.1</version>
 			<scope>provided</scope>
 		</dependency>
 
