@@ -1,13 +1,26 @@
 package com.github.bordertech.taskmaster.service.util;
 
 import com.github.bordertech.taskmaster.service.exception.ServiceException;
-import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.ObjectOutputStream;
+import java.io.OutputStream;
 
 /**
  * Exception Helper Util.
  */
 public final class ExceptionUtil {
+
+	private static final OutputStream NOOP_OUTPUT_STREAM = new OutputStream() {
+		@Override
+		public void write(final int b) {
+			// Discard byte
+		}
+
+		@Override
+		public void write(final byte[] b, final int off, final int len) {
+			// Discard bytes
+		}
+	};
 
 	/**
 	 * Private constructor.
@@ -26,27 +39,26 @@ public final class ExceptionUtil {
 		if (isSerializableException(excp)) {
 			return excp;
 		}
-		// Wrap exception as a Service Exception
-		return new ServiceException(excp.getMessage() + " Original exception [" + excp.getClass().getName() + "] not Serializable.");
+		// Wrap exception as a ServiceException without attaching the non-serializable cause
+		ServiceException fallback = new ServiceException(excp.getMessage() + " Original exception [" + excp.getClass().getName() + "] not Serializable.");
+		fallback.setStackTrace(excp.getStackTrace());
+		return fallback;
 	}
 
 	/**
-	 *
 	 * Determine if the Exception is Serializable (as sometimes they arent).
 	 *
 	 * @param excp the Exception to check is serializable
 	 * @return true if Exception is serializable
 	 */
 	public static boolean isSerializableException(final Exception excp) {
-		try {
-			ByteArrayOutputStream bos = new ByteArrayOutputStream();
-			ObjectOutputStream os = new ObjectOutputStream(bos);
+		if (excp == null) {
+			throw new IllegalArgumentException("An exception must be provided.");
+		}
+		try (ObjectOutputStream os = new ObjectOutputStream(NOOP_OUTPUT_STREAM)) {
 			os.writeObject(excp);
-			bos.toByteArray();
-			// Serializable
 			return true;
-		} catch (Exception ex) {
-			// Not Serializable
+		} catch (IOException ex) {
 			return false;
 		}
 	}
