@@ -20,6 +20,7 @@
   * Update `ResultHolderDefault` to provide `success` and `failure` static methods to create instances of ResultHolder.
   * Update `ResultHolderMutable` to provide `toImmutable` method.
 * Update `ExceptionUtil` to test for null exception parameter, use `NOOP_OUTPUT_STREAM` and honor original stack trace.
+* Update `TaskFutureInProgress` to check both the `in-progress` and `results` cache when waiting for the other service to complete.
 
 ## 2.0.0-beta-1
 * Consolidate configuration properties into utility classes.
