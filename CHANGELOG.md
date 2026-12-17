@@ -12,6 +12,7 @@
   * javax.servlet:servlet-api from 2.5 to 4.0.1 (provided)
 * Update github actions as latest qa-parent generates json SBOM automatically.
 * Update TaskFutureResult to no longer have a special test for holding a TaskMasterException result.
+* Update TaskFutureWrapper to handle expired CACHE entries and holding the result of the backing Future.
 
 ## 2.0.0-beta-1
 * Consolidate configuration properties into utility classes.

@@ -27,6 +27,9 @@ public class TaskFutureWrapper<T extends Serializable> implements TaskFuture<T> 
 
 	private final String id = UUID.randomUUID().toString();
 
+	private TaskFutureResult<T> futureResult;
+	private boolean expired;
+
 	static {
 
 		String cacheName = TaskMasterProperties.FUTURE_TASK_CACHE_NAME;
@@ -47,7 +50,7 @@ public class TaskFutureWrapper<T extends Serializable> implements TaskFuture<T> 
 	 * @param future the backing future
 	 */
 	public TaskFutureWrapper(final Future<T> future) {
-		setFuture(future);
+		CACHE.put(id, future);
 	}
 
 	@Override
@@ -67,30 +70,65 @@ public class TaskFutureWrapper<T extends Serializable> implements TaskFuture<T> 
 
 	@Override
 	public T get() throws InterruptedException, ExecutionException {
-		return getFuture().get();
+		// Get backing future
+		Future<T> future = getFuture();
+		// Check expired
+		if (expired) {
+			throw new ExecutionException(new TaskMasterException("Error processing future as expired from the backing cache."));
+		}
+		// Check already have result
+		if (futureResult != null) {
+			return futureResult.get();
+		}
+
+		// Call backing future
+		T result = future.get();
+		// Save result
+		futureResult = new TaskFutureResult<>(result);
+		// No longer need future in cache
+		CACHE.remove(id);
+
+		return result;
 	}
 
 	@Override
 	public T get(final long timeout, final TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException {
-		return getFuture().get(timeout, unit);
+		// Get backing future
+		Future<T> future = getFuture();
+		// Check expired
+		if (expired) {
+			throw new ExecutionException(new TaskMasterException("Error processing future as expired from the backing cache."));
+		}
+		// Check already have result
+		if (futureResult != null) {
+			return futureResult.get();
+		}
+
+		// Call backing future
+		T result = future.get(timeout, unit);
+		// Save result
+		futureResult = new TaskFutureResult<>(result);
+		// No longer need future in cache
+		CACHE.remove(id);
+
+		return result;
 	}
 
 	/**
-	 * @param future the future to save in the cache
-	 */
-	protected final void setFuture(final Future<T> future) {
-		CACHE.put(id, future);
-	}
-
-	/**
-	 * @return the future object from the cache
+	 * @return the future object from the cache or already have the local result
 	 */
 	protected final Future<T> getFuture() {
+		// Check already have result
+		if (futureResult != null) {
+			return futureResult;
+		}
+		// Retrieve from cache
 		Future<T> future = CACHE.get(id);
 		if (future == null) {
 			// Future has expired or been removed from the cache
-			future = new TaskFutureResult(new TaskMasterException("Future has been removed from the cache"));
-			CACHE.put(id, future);
+			futureResult = new TaskFutureResult<>(null);
+			expired = true;
+			return futureResult;
 		}
 		return future;
 	}
