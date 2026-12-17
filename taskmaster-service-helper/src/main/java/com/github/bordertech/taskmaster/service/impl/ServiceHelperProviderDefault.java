@@ -47,7 +47,7 @@ public class ServiceHelperProviderDefault implements ServiceHelperProvider {
 		}
 
 		// Setup the bean to hold the service result
-		final ResultHolderMutable<S, T> result = new ResultHolderMutable(criteria);
+		final ResultHolderMutable<S, T> result = new ResultHolderMutable<>(criteria);
 
 		// Setup task to run service action
 		Runnable task = new ServiceActionRunnable(criteria, action, result);
@@ -123,9 +123,9 @@ public class ServiceHelperProviderDefault implements ServiceHelperProvider {
 		// Do service call
 		try {
 			T resp = action.service(criteria);
-			return new ResultHolderDefault<>(criteria, resp);
+			return ResultHolderDefault.success(criteria, resp);
 		} catch (Exception e) {
-			return new ResultHolderDefault(criteria, e);
+			return ResultHolderDefault.failure(criteria, e);
 		}
 	}
 
@@ -145,7 +145,7 @@ public class ServiceHelperProviderDefault implements ServiceHelperProvider {
 		ResultHolder<S, T> result = invokeSync(criteria, action);
 
 		// Put result in the cache (unless is an exception and not caching exceptions)
-		if (result.isResult() || (result.isException() && cacheException)) {
+		if (result.isSuccess() || (result.isFailure() && cacheException)) {
 			cache.put(cacheKey, result);
 		}
 
@@ -175,7 +175,7 @@ public class ServiceHelperProviderDefault implements ServiceHelperProvider {
 	 * @throws RejectedServiceException if the task cannot be scheduled for execution
 	 */
 	protected <S extends Serializable, T extends Serializable> TaskFuture<ResultHolder<S, T>> handleSubmitTask(
-			final Runnable task, final ResultHolder result, final String pool)
+			final Runnable task, final ResultHolderMutable result, final String pool)
 			throws RejectedServiceException {
 		try {
 			return TaskMaster.submit(task, result, pool);
@@ -210,7 +210,7 @@ public class ServiceHelperProviderDefault implements ServiceHelperProvider {
 		// Check cache for result
 		ResultHolder cached = cache.get(cacheKey);
 		// Check for a cached exception
-		if (cached != null && cached.isException() && !cacheException) {
+		if (cached != null && cached.isFailure() && !cacheException) {
 			// Invalidate cache and continue onto service call
 			cache.remove(cacheKey);
 			cached = null;

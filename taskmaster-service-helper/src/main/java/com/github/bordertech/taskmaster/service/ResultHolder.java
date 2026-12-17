@@ -31,15 +31,29 @@ public interface ResultHolder<M extends Serializable, T extends Serializable> ex
 	Exception getException();
 
 	/**
-	 *
 	 * @return true if the result is an exception
 	 */
-	boolean isException();
+	default boolean isFailure() {
+		return getException() != null;
+	}
 
 	/**
-	 *
 	 * @return true if holding a successful result
 	 */
-	boolean isResult();
+	default boolean isSuccess() {
+		return getException() == null;
+	}
+
+	/**
+	 * Helper method that can throw the exception the service call failed with.
+	 *
+	 * @throws Exception the exception the service call failed with
+	 */
+	default void ifFailureThrowException() throws Exception {
+		Exception excp = getException();
+		if (excp != null) {
+			throw excp;
+		}
+	}
 
 }

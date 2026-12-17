@@ -15,57 +15,52 @@ import java.io.Serializable;
  * @author Jonathan Austin
  * @since 1.0.0
  */
-public class ResultHolderDefault<M extends Serializable, T extends Serializable> implements ResultHolder<M, T> {
+public final class ResultHolderDefault<M extends Serializable, T extends Serializable> implements ResultHolder<M, T> {
 
 	private final M metaData;
 	private final T result;
 	private final Exception exception;
 
 	/**
-	 * Hold a successful result.
-	 *
-	 * @param result the service result
+	 * @param metaData the meta data
+	 * @param result the result, which can be null
+	 * @param exception the service call exception
 	 */
-	public ResultHolderDefault(final T result) {
-		this(null, result);
-	}
-
-	/**
-	 * Hold a successful metadata and result.
-	 *
-	 * @param metaData the service meta data
-	 * @param result the service result
-	 */
-	public ResultHolderDefault(final M metaData, final T result) {
+	private ResultHolderDefault(final M metaData, final T result, final Exception exception) {
 		this.metaData = metaData;
 		this.result = result;
-		this.exception = null;
+		this.exception = exception;
 	}
 
 	/**
-	 * Hold an exception.
+	 * Create a successful result with the service response.
 	 *
-	 * @param exception the exception that occurred
+	 * @param <M> the meta type
+	 * @param <T> the result type
+	 * @param metaData the meta data
+	 * @param result the result, which can be null
+	 * @return the result holding a success
 	 */
-	public ResultHolderDefault(final Exception exception) {
-		this(null, exception);
+	public static <M extends Serializable, T extends Serializable> ResultHolder<M, T> success(final M metaData, final T result) {
+		return new ResultHolderDefault<>(metaData, result, null);
 	}
 
 	/**
-	 * Hold an exception.
+	 * Create a failed result with the service exception.
 	 *
-	 * @param metaData the service meta data
-	 * @param exception the exception that occurred
+	 * @param <M> the meta type
+	 * @param <T> the result type
+	 * @param metaData the meta data
+	 * @param exception the service call exception
+	 * @return the result holding a failure
 	 */
-	public ResultHolderDefault(final M metaData, final Exception exception) {
-		// Exception must be provided
+	public static <M extends Serializable, T extends Serializable> ResultHolder<M, T> failure(final M metaData, final Exception exception) {
 		if (exception == null) {
-			throw new IllegalArgumentException("An exception must be provided.");
+			throw new IllegalArgumentException("Exception for creating failure is required");
 		}
-		this.metaData = metaData;
-		this.result = null;
 		// Check exception is serializable (sometimes they arent)
-		this.exception = ExceptionUtil.getSerializableException(exception);
+		Exception checked = ExceptionUtil.getSerializableException(exception);
+		return new ResultHolderDefault<>(metaData, null, checked);
 	}
 
 	/**
@@ -90,24 +85,6 @@ public class ResultHolderDefault<M extends Serializable, T extends Serializable>
 	@Override
 	public Exception getException() {
 		return exception;
-	}
-
-	/**
-	 *
-	 * @return true if the result is an exception
-	 */
-	@Override
-	public boolean isException() {
-		return exception != null;
-	}
-
-	/**
-	 *
-	 * @return true if holding a successful result
-	 */
-	@Override
-	public boolean isResult() {
-		return exception == null;
 	}
 
 }

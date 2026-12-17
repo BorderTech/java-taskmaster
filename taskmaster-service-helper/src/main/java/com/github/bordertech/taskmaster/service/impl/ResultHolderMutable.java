@@ -73,25 +73,23 @@ public final class ResultHolderMutable<M extends Serializable, T extends Seriali
 	 * @param exception the exception when calling the service
 	 */
 	public void setException(final Exception exception) {
+		if (exception == null) {
+			throw new IllegalArgumentException("An exception must be provided");
+		}
 		// Check exception is serializable (sometimes they arent)
 		this.exception = ExceptionUtil.getSerializableException(exception);
 		this.result = null;
 	}
 
 	/**
-	 * @return true if holding an exception
+	 * @return an immutable result holder
 	 */
-	@Override
-	public boolean isException() {
-		return exception != null;
-	}
-
-	/**
-	 * @return true if holding a result
-	 */
-	@Override
-	public boolean isResult() {
-		return !isException();
+	public ResultHolder<M, T> toImmutable() {
+		if (isFailure()) {
+			return ResultHolderDefault.failure(getMetaData(), getException());
+		} else {
+			return ResultHolderDefault.success(getMetaData(), getResult());
+		}
 	}
 
 }

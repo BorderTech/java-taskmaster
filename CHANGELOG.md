@@ -4,15 +4,21 @@
 * Switch from travis-ci to GitHub Actions #45
 * Extract taskmaster-servlet-tools into its own repo java-servlet-tools. Projects using servlet-tools will need to add the new dependency as it is no longer provided by taskmaster-core #47
 * Extract taskmaster-cache-helper into its own repo java-cache-helper #49
-* Update ServiceAction interface to extend Serializable and add @FunctionalInterface #44
+* Update `ServiceAction` interface to extend `Serializable` and add `@FunctionalInterface` #44
 * Updated the following dependencies:
   * com.github.bordertech.common:qa-parent from 1.0.15 to 1.0.26
   * com.github.bordertech.taskmaster:cache-helper 1.0.0 to 1.0.1
   * com.github.bordertech.didums:didums-core from 1.0.4 to 1.0.6
   * javax.servlet:servlet-api from 2.5 to 4.0.1 (provided)
 * Update github actions as latest qa-parent generates json SBOM automatically.
-* Update TaskFutureResult to no longer have a special test for holding a TaskMasterException result.
-* Update TaskFutureWrapper to handle expired CACHE entries and holding the result of the backing Future.
+* Update `TaskFutureResult` to no longer have a special test for holding a TaskMasterException result.
+* Update `TaskFutureWrapper` to handle expired CACHE entries and holding the result of the backing Future.
+* Update `ResultHolder` interface and implementations to use `isSuccess` and `isFailure`:
+  * Rename method `isResult` to `isSuccess` and provide default implementation
+  * Rename method `isException` to `isFailure` and provide default implementations
+  * Add new method `ifFailureThrowException` with default implementation
+  * Update `ResultHolderDefault` to provide `success` and `failure` static methods to create instances of ResultHolder.
+  * Update `ResultHolderMutable` to provide `toImmutable` method.
 
 ## 2.0.0-beta-1
 * Consolidate configuration properties into utility classes.
