@@ -10,7 +10,8 @@
   * com.github.bordertech.taskmaster:cache-helper 1.0.0 to 1.0.1
   * com.github.bordertech.didums:didums-core from 1.0.4 to 1.0.6
   * javax.servlet:servlet-api from 2.5 to 4.0.1 (provided)
-* Updated github actions as latest qa-parent generates json SBOM automatically.
+* Update github actions as latest qa-parent generates json SBOM automatically.
+* Update TaskFutureResult to no longer have a special test for holding a TaskMasterException result.
 
 ## 2.0.0-beta-1
 * Consolidate configuration properties into utility classes.
