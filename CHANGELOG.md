@@ -23,6 +23,7 @@
 * Update `TaskFutureInProgress` to check both the `in-progress` and `results` cache when waiting for the other service to complete.
 * Provide new `ServiceInvocationBuilder` class to make configuring and invoking service calls easier.
 * Remove the multiple static methods on `ServiceHelper` which are replaced by `ServiceInvocationBuilder`.
+* Remove `LogicalThreadPoolController` interface as this should be handled by the consuming projects.
 
 ## 2.0.0-beta-1
 * Consolidate configuration properties into utility classes.
