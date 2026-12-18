@@ -54,6 +54,9 @@ public final class ServiceCacheUtil {
 	 * @return the cache instance
 	 */
 	public static Cache<String, ResultHolder> getResultHolderCache(final String name, final Duration duration) {
+		if (name == null || name.isEmpty()) {
+			throw new IllegalArgumentException("Cache name cannot be null or empty.");
+		}
 		return CachingHelper.getOrCreateCache(name, String.class, ResultHolder.class, duration);
 	}
 

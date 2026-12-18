@@ -4,7 +4,6 @@ import com.github.bordertech.taskmaster.TaskFuture;
 import com.github.bordertech.taskmaster.service.exception.RejectedServiceException;
 import com.github.bordertech.taskmaster.service.exception.ServiceException;
 import java.io.Serializable;
-import java.util.Objects;
 import javax.cache.Cache;
 
 /**
@@ -29,9 +28,15 @@ public final class ServiceInvocationBuilder<S extends Serializable, T extends Se
 	 * @param action the service action
 	 */
 	ServiceInvocationBuilder(final ServiceHelperProvider provider, final S criteria, final ServiceAction<S, T> action) {
-		this.provider = Objects.requireNonNull(provider, "provider must not be null");
+		if (provider == null) {
+			throw new IllegalArgumentException("Provider must be provided.");
+		}
+		if (action == null) {
+			throw new IllegalArgumentException("Action must be provided.");
+		}
+		this.provider = provider;
 		this.criteria = criteria;
-		this.action = Objects.requireNonNull(action, "action must not be null");
+		this.action = action;
 	}
 
 	/**
