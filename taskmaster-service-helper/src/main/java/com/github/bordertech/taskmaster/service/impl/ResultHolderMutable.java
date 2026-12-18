@@ -92,4 +92,14 @@ public final class ResultHolderMutable<M extends Serializable, T extends Seriali
 		}
 	}
 
+	@Override
+	public boolean equals(final Object obj) {
+		return ResultHolder.checkEquals(this, obj);
+	}
+
+	@Override
+	public int hashCode() {
+		return ResultHolder.calcHashCode(this);
+	}
+
 }

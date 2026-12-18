@@ -87,4 +87,13 @@ public final class ResultHolderDefault<M extends Serializable, T extends Seriali
 		return exception;
 	}
 
+	@Override
+	public boolean equals(final Object obj) {
+		return ResultHolder.checkEquals(this, obj);
+	}
+
+	@Override
+	public int hashCode() {
+		return ResultHolder.calcHashCode(this);
+	}
 }
