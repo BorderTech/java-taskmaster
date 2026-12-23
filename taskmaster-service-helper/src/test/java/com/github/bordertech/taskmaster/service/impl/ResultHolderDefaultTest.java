@@ -78,6 +78,28 @@ public class ResultHolderDefaultTest {
 		Assertions.assertTrue(holder.getException().getMessage().contains(NonSerializableException.class.getName()));
 	}
 
+	@Test
+	public void testFailureWithNullMeta() {
+		ServiceException original = new ServiceException("Service error");
+		ResultHolder<String, String> holder = ResultHolderDefault.failure(null, original);
+		Assertions.assertNull(holder.getMetaData());
+		Assertions.assertNull(holder.getResult());
+		Assertions.assertSame(original, holder.getException());
+		Assertions.assertFalse(holder.isSuccess());
+		Assertions.assertTrue(holder.isFailure());
+	}
+
+	@Test
+	public void testFailureWithNoMeta() {
+		ServiceException original = new ServiceException("Service error");
+		ResultHolder<String, String> holder = ResultHolderDefault.failure(original);
+		Assertions.assertNull(holder.getMetaData());
+		Assertions.assertNull(holder.getResult());
+		Assertions.assertSame(original, holder.getException());
+		Assertions.assertFalse(holder.isSuccess());
+		Assertions.assertTrue(holder.isFailure());
+	}
+
 	// -------------------------------------------------------------------------
 	// equals & hashCode
 	// -------------------------------------------------------------------------

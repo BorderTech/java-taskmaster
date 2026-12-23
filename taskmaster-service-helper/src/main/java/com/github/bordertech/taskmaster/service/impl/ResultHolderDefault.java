@@ -46,7 +46,7 @@ public final class ResultHolderDefault<M extends Serializable, T extends Seriali
 	}
 
 	/**
-	 * Create a failed result with the service exception.
+	 * Create a failed result with the meta data and service exception.
 	 *
 	 * @param <M> the meta type
 	 * @param <T> the result type
@@ -61,6 +61,18 @@ public final class ResultHolderDefault<M extends Serializable, T extends Seriali
 		// Check exception is serializable (sometimes they arent)
 		Exception checked = ExceptionUtil.getSerializableException(exception);
 		return new ResultHolderDefault<>(metaData, null, checked);
+	}
+
+	/**
+	 * Create a failed result with the service exception.
+	 *
+	 * @param <M> the meta type
+	 * @param <T> the result type
+	 * @param exception the service call exception
+	 * @return the result holding a failure
+	 */
+	public static <M extends Serializable, T extends Serializable> ResultHolder<M, T> failure(final Exception exception) {
+		return failure(null, exception);
 	}
 
 	/**
