@@ -47,7 +47,7 @@ public class ServiceHelperProviderDefault implements ServiceHelperProvider {
 		}
 
 		// Setup the bean to hold the service result
-		final ResultHolderMutable<S, T> result = new ResultHolderMutable(criteria);
+		final ResultHolderMutable<S, T> result = new ResultHolderMutable<>(criteria);
 
 		// Setup task to run service action
 		Runnable task = new ServiceActionRunnable(criteria, action, result);
@@ -74,41 +74,41 @@ public class ServiceHelperProviderDefault implements ServiceHelperProvider {
 			return new TaskFutureResult<>(cached);
 		}
 
-		// Check already in progress (if tracking enabled)
+		// Check already in progress (if tracking enabled - this is a best effort to avoid multiple long service calls)
 		if (isInProgressEnabled() && checkInProgress(cache, cacheKey)) {
 			// Return a task future that checks the cache for the result
 			LOGGER.debug(buildCacheMessagePrefix(cache, cacheKey) + "Async service already in progress so Future will wait for result in cache.");
-			return new TaskFutureInProgress(cache, cacheKey);
+			return new TaskFutureInProgress(cache, cacheKey, getInProgressCache(), getInProgressKey(cache, cacheKey));
 		}
 
 		LOGGER.debug(buildCacheMessagePrefix(cache, cacheKey) + "Async service call will be submitted.");
 
 		// Setup the bean to hold the service result
-		final ResultHolderMutable<S, T> result = new ResultHolderMutable(criteria);
+		final ResultHolderMutable<S, T> result = new ResultHolderMutable<>(criteria);
 
 		// Setup task to run service action and save the result in the cache
 		Runnable task = new ServiceActionRunnable(criteria, action, result) {
 			@Override
 			public void run() {
-				super.run();
-				// Put result in the cache (unless is an exception and not caching exceptions)
-				if (result.isResult() || (result.isException() && cacheException)) {
-					cache.put(cacheKey, result);
-				}
-				// Clear in progress flag (if tracking enabled)
-				if (isInProgressEnabled()) {
-					clearInProgress(cache, cacheKey);
+				try {
+					if (isInProgressEnabled()) {
+						saveInProgress(cache, cacheKey);
+					}
+					super.run();
+					if (isInProgressEnabled() || result.isSuccess() || (result.isFailure() && cacheException)) {
+						cache.put(cacheKey, result.toImmutable());
+					}
+				} finally {
+					if (isInProgressEnabled()) {
+						// Clear in progress flag
+						clearInProgress(cache, cacheKey);
+					}
 				}
 			}
 		};
 
 		// Submit task
-		TaskFuture<ResultHolder<S, T>> future = handleSubmitTask(task, result, pool);
-		// Save in progress flag (if tracking enabled)
-		if (isInProgressEnabled()) {
-			saveInProgress(cache, cacheKey);
-		}
-		return future;
+		return handleSubmitTask(task, result, pool);
 	}
 
 	@Override
@@ -123,9 +123,9 @@ public class ServiceHelperProviderDefault implements ServiceHelperProvider {
 		// Do service call
 		try {
 			T resp = action.service(criteria);
-			return new ResultHolderDefault<>(criteria, resp);
+			return ResultHolderDefault.success(criteria, resp);
 		} catch (Exception e) {
-			return new ResultHolderDefault(criteria, e);
+			return ResultHolderDefault.failure(criteria, e);
 		}
 	}
 
@@ -145,7 +145,7 @@ public class ServiceHelperProviderDefault implements ServiceHelperProvider {
 		ResultHolder<S, T> result = invokeSync(criteria, action);
 
 		// Put result in the cache (unless is an exception and not caching exceptions)
-		if (result.isResult() || (result.isException() && cacheException)) {
+		if (result.isSuccess() || (result.isFailure() && cacheException)) {
 			cache.put(cacheKey, result);
 		}
 
@@ -175,7 +175,7 @@ public class ServiceHelperProviderDefault implements ServiceHelperProvider {
 	 * @throws RejectedServiceException if the task cannot be scheduled for execution
 	 */
 	protected <S extends Serializable, T extends Serializable> TaskFuture<ResultHolder<S, T>> handleSubmitTask(
-			final Runnable task, final ResultHolder result, final String pool)
+			final Runnable task, final ResultHolderMutable result, final String pool)
 			throws RejectedServiceException {
 		try {
 			return TaskMaster.submit(task, result, pool);
@@ -210,7 +210,7 @@ public class ServiceHelperProviderDefault implements ServiceHelperProvider {
 		// Check cache for result
 		ResultHolder cached = cache.get(cacheKey);
 		// Check for a cached exception
-		if (cached != null && cached.isException() && !cacheException) {
+		if (cached != null && cached.isFailure() && !cacheException) {
 			// Invalidate cache and continue onto service call
 			cache.remove(cacheKey);
 			cached = null;

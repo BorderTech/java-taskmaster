@@ -1,7 +1,6 @@
 package com.github.bordertech.taskmaster.impl;
 
 import com.github.bordertech.taskmaster.TaskFuture;
-import com.github.bordertech.taskmaster.exception.TaskMasterException;
 import java.io.Serializable;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
@@ -43,24 +42,11 @@ public class TaskFutureResult<T extends Serializable> implements TaskFuture<T> {
 
 	@Override
 	public T get() throws InterruptedException, ExecutionException {
-		T res = getResult();
-		if (res instanceof TaskMasterException) {
-			TaskMasterException excp = (TaskMasterException) res;
-			throw new ExecutionException("Error processing future. " + excp.getMessage(), excp);
-		}
-		return res;
+		return result;
 	}
 
 	@Override
 	public T get(final long timeout, final TimeUnit unit) throws InterruptedException, ExecutionException, TimeoutException {
-		return get();
-	}
-
-	/**
-	 * @return the result
-	 */
-	protected T getResult() {
 		return result;
 	}
-
 }

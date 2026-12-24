@@ -55,6 +55,13 @@ public final class ServiceHelperProperties {
 	}
 
 	/**
+	 * @return the polling interval for in progress aync calls in milli seconds
+	 */
+	public static long getInProgressPollingInterval() {
+		return get().getLong("bordertech.taskmaster.service.inprogress.polling.interval", 300);
+	}
+
+	/**
 	 * Shorthand convenience method to get the Configuration instance.
 	 *
 	 * @return the Configuration instance.

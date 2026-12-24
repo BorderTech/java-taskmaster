@@ -47,5 +47,54 @@
 		<module>taskmaster-core</module>
 		<module>taskmaster-service-helper</module>
 	</modules>
+	
+	<dependencyManagement>
+		<dependencies>
+
+			<!-- Junit -->
+			<dependency>
+				<groupId>org.junit.jupiter</groupId>
+				<artifactId>junit-jupiter-engine</artifactId>
+				<version>${bt.junit.version}</version>
+				<scope>test</scope>
+			</dependency>
+
+			<!-- Use ehcache for cache provider in testing (v3.12.0 and above requires JDK17) -->
+			<dependency>
+				<groupId>org.ehcache</groupId>
+				<artifactId>ehcache</artifactId>
+				<version>3.11.1</version>
+				<scope>test</scope>
+				<exclusions>
+					<!-- Fix convergence -->
+					<exclusion>
+						<groupId>javax.cache</groupId>
+						<artifactId>cache-api</artifactId>
+					</exclusion>
+					<!-- Exclude jaxb runtime as ehcache has a wildcard dependency that breaks the build -->
+					<exclusion>
+						<groupId>org.glassfish.jaxb</groupId>
+						<artifactId>jaxb-runtime</artifactId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<!-- XML config test (v3.X.X switched to jakarta namespace and v4.X.X requires JDK11+ -->
+			<dependency>
+				<groupId>org.glassfish.jaxb</groupId>
+				<artifactId>jaxb-runtime</artifactId>
+				<version>2.3.9</version>
+				<scope>test</scope>
+			</dependency>
+
+			<!-- Mockito (5.x.x requires JDK11+)-->
+			<dependency>
+				<groupId>org.mockito</groupId>
+				<artifactId>mockito-core</artifactId>
+				<version>4.11.0</version>
+				<scope>test</scope>
+			</dependency>
+
+		</dependencies>
+	</dependencyManagement>
 
 </project>
