@@ -142,6 +142,16 @@ TaskFuture<ResultHolder<SearchCriteria, SearchResult>> future = ServiceHelper
         .submitAsync();
 ```
 
+### Use local task handles without a cache
+
+If a submitted task handle stays in one JVM and is never stored in a serialized session, set
+`bordertech.taskmaster.future.cache.enabled=false`. New submissions then hold the backing future
+in a transient field without placing it in JCache. The default is `true` to preserve session behavior.
+
+A deserialized local handle is done and both forms of `get` throw `ExecutionException`.
+Serializing the handle does not cancel the original task. This setting only affects the backing future,
+not other caches such as service results.
+
 ### Configure Providers (Optional)
 
 `TaskMaster` and `ServiceHelper` use [Didums](https://github.com/BorderTech/didums) to resolve their backing provider implementations:

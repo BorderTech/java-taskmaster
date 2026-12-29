@@ -2,6 +2,8 @@
 
 ## Release in-progress
 
+* Add opt-in transient task handles via `bordertech.taskmaster.future.cache.enabled=false` (#51).
+
 ## 2.0.0
 
 ### API Changes
