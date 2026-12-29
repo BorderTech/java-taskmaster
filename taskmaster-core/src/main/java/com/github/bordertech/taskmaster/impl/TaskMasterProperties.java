@@ -29,6 +29,13 @@ public final class TaskMasterProperties {
 	}
 
 	/**
+	 * @return true to retain backing futures in the cache across session serialization
+	 */
+	public static boolean isFutureCacheEnabled() {
+		return get().getBoolean("bordertech.taskmaster.future.cache.enabled", true);
+	}
+
+	/**
 	 * @return the future task cache duration
 	 */
 	public static Duration getFutureTaskCacheDuration() {

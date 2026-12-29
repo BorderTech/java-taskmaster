@@ -42,12 +42,13 @@ public class TaskMasterProviderExecutorService implements TaskMasterProvider {
 		if (result == null) {
 			throw new IllegalArgumentException("Result cannot be null");
 		}
+		boolean cacheEnabled = TaskMasterProperties.isFutureCacheEnabled();
 		// Get the executor
 		ExecutorService exec = getPool(pool);
 		// Submit the task
 		try {
 			Future<T> future = exec.submit(task, result);
-			return new TaskFutureWrapper<>(future);
+			return cacheEnabled ? new TaskFutureWrapper<>(future) : new TransientTaskFuture<>(future);
 		} catch (RejectedExecutionException e) {
 			throw new RejectedTaskException("Unable to start task in pool [" + pool + "].", e);
 		}
